@@ -7,3 +7,4 @@ __pycache__/
 chroma/
 workspace/
 sample/customers.csv
+*.chroma/

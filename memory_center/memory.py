@@ -11,10 +11,10 @@ Layers (cheapest first; the agent pays for detail only when it asks):
     2. mem_search(q)     ids + titles + files of the best matches
     3. mem_get(ids)      full narrative and facts
 
-Search is HYBRID: keyword (FTS5/BM25) fused with a CONCEPT search that expands
-your words through an organized alias table ("levy" -> "gst", "food outlets" ->
-"restaurant"). Results are merged with Reciprocal Rank Fusion (RRF).
-The concept layer is our offline stand-in for the post's Chroma vectors.
+Search is HYBRID, up to three ranked lists merged with Reciprocal Rank Fusion:
+    keyword  - FTS5/BM25, exact words              (always on)
+    concept  - your alias table, "levy" -> "gst"   (always on, you control it)
+    meaning  - Chroma vectors, similar meaning     (v2, when a VectorIndex is given)
 """
 from __future__ import annotations
 
@@ -38,8 +38,9 @@ def rrf(*ranked_lists: list[int], k: int = RRF_K) -> list[int]:
 
 
 class MemoryLayer:
-    def __init__(self, store: Store, project: str = "default"):
+    def __init__(self, store: Store, project: str = "default", vectors=None):
         self.store = store
+        self.vectors = vectors          # optional memory_center.vectors.VectorIndex
         self.project = project
         self.session_id: int | None = None
         self.prompt: str | None = None
@@ -63,8 +64,10 @@ class MemoryLayer:
         if tool_name in SKIP_TOOLS:
             return None
         obs = compress_tool_event(tool_name, tool_input, tool_output, self.prompt)
-        return self.store.add_observation(project=self.project, session_id=self.session_id,
-                                          source=f"tool:{tool_name}", **obs)
+        oid = self.store.add_observation(project=self.project, session_id=self.session_id,
+                                         source=f"tool:{tool_name}", **obs)
+        self._embed(oid)
+        return oid
 
     def session_end(self, next_steps: str = "") -> int:
         self._need_session()
@@ -88,9 +91,22 @@ class MemoryLayer:
     def remember(self, title: str, narrative: str = "", type: str = "note",
                  facts: list[str] | None = None, tags: list[str] | None = None,
                  files: list[str] | None = None) -> int:
-        return self.store.add_observation(type=type, title=title, narrative=narrative,
-                                          facts=facts, tags=tags, files=files,
-                                          project=self.project, session_id=self.session_id)
+        oid = self.store.add_observation(type=type, title=title, narrative=narrative,
+                                         facts=facts, tags=tags, files=files,
+                                         project=self.project, session_id=self.session_id)
+        self._embed(oid)
+        return oid
+
+    def forget(self, obs_id: int) -> bool:
+        """Delete from BOTH stores, so meaning search cannot return a ghost."""
+        ok = self.store.delete_observation(obs_id)
+        if self.vectors is not None:
+            self.vectors.delete(obs_id)
+        return ok
+
+    def _embed(self, oid: int) -> None:
+        if self.vectors is not None:
+            self.vectors.add(self.store.get_observations([oid])[0])
 
     def add_alias(self, term: str, *expands_to: str) -> None:
         for e in expands_to:
@@ -130,11 +146,20 @@ class MemoryLayer:
         keyword = [o["id"] for o in self.store.search(query, self.project, limit=SEARCH_POOL)]
         concepts = self.expand(query)
         concept = [o["id"] for o in self.store.search(concepts, self.project, limit=SEARCH_POOL)] if concepts else []
-        ids = rrf(keyword, concept)[:limit]
-        return [{"id": o["id"], "type": o["type"], "title": o["title"], "files": o["files"],
-                 "via": ("keyword+concept" if o["id"] in keyword and o["id"] in concept
-                         else "keyword" if o["id"] in keyword else "concept")}
-                for o in self.store.get_observations(ids)]
+        meaning_hits = self.vectors.search(query, self.project) if self.vectors is not None else []
+        meaning = [i for i, _ in meaning_hits]
+        dist = dict(meaning_hits)
+        ids = rrf(keyword, concept, meaning)[:limit]
+        out = []
+        for o in self.store.get_observations(ids):
+            via = [name for name, lst in (("keyword", keyword), ("concept", concept), ("meaning", meaning))
+                   if o["id"] in lst]
+            hit = {"id": o["id"], "type": o["type"], "title": o["title"], "files": o["files"],
+                   "via": "+".join(via)}
+            if o["id"] in dist:
+                hit["distance"] = dist[o["id"]]
+            out.append(hit)
+        return out
 
     def mem_get(self, ids: list[int]) -> list[dict]:
         keep = ("id", "type", "title", "narrative", "facts", "files", "tags", "created_at")

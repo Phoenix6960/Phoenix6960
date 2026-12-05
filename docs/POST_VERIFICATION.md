@@ -16,7 +16,7 @@ Checked 2026-12-05 in a cloud container. Tags: [Certain] = run or read here; [Li
 | 8 | claude-mem is Apache-2.0 "since May 2026", by thedotmack | Could not check | [Uncertain] |
 | 9 | claude-mem uses 5 hooks, Claude Haiku observer, last-50 index | From the post only; not checked against claude-mem source | [Uncertain] |
 | 10 | Groq free tier = 8k tokens/min per model; model ids `openai/gpt-oss-120b`, `-20b` | Not checked; free-tier limits change often | [Uncertain] |
-| 11 | MiniLM cosine distances 0.41–0.76 related, 0.95+ unrelated; `MAX_DISTANCE = 0.85` | The post itself says "demo setting, re-measure"; not reproduced | [Uncertain] |
+| 11 | MiniLM cosine distances 0.41–0.76 related, 0.95+ unrelated; `MAX_DISTANCE = 0.85` | **Not reproduced.** On our data unrelated questions started at 0.817, not 0.95+. Related: 0.47–0.68. We use 0.75 (see LESSON_v2) | [Certain] for ours |
 | 12 | Token counts (1,459 → 389, ~231, ~116, ~82) | Our offline run: ~1,269 raw → ~152 kept; layer 1 ~150, layer 2 ~92, layer 3 ~119. Different data, same shape | [Certain] for ours |
 
 ## Gaps in the post

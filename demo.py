@@ -14,10 +14,18 @@ import sys
 from pathlib import Path
 
 from memory_center import MemoryLayer, Store
+from memory_center import vectors as vec
 
 ROOT = Path(__file__).parent
 DB = ROOT / "demo_memory.db"
 WORK = ROOT / "workspace"
+CHROMA = ROOT / "demo_memory.db.chroma"
+
+
+def layer() -> MemoryLayer:
+    v = vec.VectorIndex(CHROMA) if vec.available() else None
+    print(f"[meaning search: {'ON' if v else 'OFF - pip install -r requirements-v2.txt'}]")
+    return MemoryLayer(Store(DB), project="billing", vectors=v)
 PROMPT = ("Change the restaurant GST rate to 5%. Priya Iyer, our accountant, confirmed "
           "on a call that restaurant clients like Sharma Foods are under the composition scheme.")
 
@@ -26,7 +34,7 @@ def session1():
     if WORK.exists():
         shutil.rmtree(WORK)
     shutil.copytree(ROOT / "sample", WORK)          # the agent only edits a copy
-    mem = MemoryLayer(Store(DB), project="billing")
+    mem = layer()
     print(mem.session_start())
     mem.user_prompt(PROMPT)
 
@@ -46,16 +54,19 @@ def session1():
 
 
 def session2():
-    mem = MemoryLayer(Store(DB), project="billing")
-    mem.add_alias("levy", "gst", "tax")
-    mem.add_alias("food outlets", "restaurant")
+    mem = layer()
     index = mem.session_start()
     print(index, f"\n[layer 1: ~{mem.cost(index)} tokens]\n")
     hits = mem.mem_search("restaurant rate updated")
     print(json.dumps(hits, indent=1), f"\n[layer 2: ~{mem.cost(hits)} tokens]\n")
     detail = mem.mem_get([h["id"] for h in hits if h["type"] == "change"][:1])
     print(json.dumps(detail, indent=1, ensure_ascii=False), f"\n[layer 3: ~{mem.cost(detail)} tokens]\n")
-    print("Concept search 'lower levy for food outlets':", mem.mem_search("lower levy for food outlets"))
+    for q in ("who approved the tax cut for eateries", "best pizza recipe"):
+        print(f"\nSearch {q!r}:")
+        for h in mem.mem_search(q):
+            print(f"  #{h['id']} {h['title'][:60]}  via {h['via']} {h.get('distance', '')}")
+        print("  (nothing close enough)" if not mem.mem_search(q) else "", end="")
+    mem.add_alias("eateries", "restaurant")    # concept table still works beside meaning
     mem.session_end()
 
 
@@ -65,6 +76,7 @@ if __name__ == "__main__":
         for p in (DB, Path(str(DB) + "-wal"), Path(str(DB) + "-shm")):
             p.unlink(missing_ok=True)
         shutil.rmtree(WORK, ignore_errors=True)
+        shutil.rmtree(CHROMA, ignore_errors=True)
         print("reset done")
     else:
         {"session1": session1, "session2": session2}[cmd]()
