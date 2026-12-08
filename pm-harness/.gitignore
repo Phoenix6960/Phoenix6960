@@ -1,0 +1,6 @@
+contract.local.md
+STOP
+receipts/*/trace.log
+.env
+*.key
+.shift.pid

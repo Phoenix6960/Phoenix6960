@@ -1,0 +1,7 @@
+# When shifts fire. OFF until night 2 of the first week.
+enabled: false
+timezone: America/Chicago   # Duluth, MN
+shifts:
+  - job: "[JOB NAME]"
+    cron: "0 1 * * *"        # 1:00 AM daily. Change only with Kevin's yes.
+    command: "./scripts/run-shift.sh [JOB NAME]"

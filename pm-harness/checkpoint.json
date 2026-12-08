@@ -1,0 +1,12 @@
+{
+  "job": null,
+  "last_finished_step": null,
+  "last_commit": null,
+  "open_question_for_kevin": null,
+  "resume_test": {
+    "description": "Before resuming, confirm the last commit exists and the job folder matches. Stop if anything does not match.",
+    "expect_commit_exists": true,
+    "expect_job_folder_exists": true
+  },
+  "updated_at": null
+}

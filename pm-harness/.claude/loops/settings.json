@@ -1,0 +1,22 @@
+{
+  "_note": "Starting caps are low on purpose. Kevin must approve any increase (Gate: Scope). Numbers marked DEFAULT are not yet confirmed.",
+  "spend_cap_usd": {
+    "per_shift": 2.00,
+    "per_week": 10.00,
+    "status": "DEFAULT - confirm"
+  },
+  "timeout_minutes": {
+    "per_step": 10,
+    "per_shift": 60,
+    "status": "DEFAULT - confirm"
+  },
+  "retry_cap": 2,
+  "step_budget": 25,
+  "on_cap_trip": "stop, write the receipt, wait",
+  "allowed_tools": ["Read", "Write", "Edit", "Glob", "Grep"],
+  "forbidden": ["sending email", "posting", "payments", "deploys", "git push --force", "git rebase", "deleting files outside the job folder"],
+  "models": {
+    "judgment": "strongest available (plan + graders)",
+    "routine": "cheaper model (formatting, sorting, log summaries)"
+  }
+}

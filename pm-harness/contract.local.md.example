@@ -1,0 +1,10 @@
+# contract.local.md (private overrides)
+
+Copy this file to `contract.local.md`. That file is git-ignored and never committed.
+Use it for machine-specific or private settings. Never put passwords or API keys here:
+use the environment's secret store instead.
+
+## Overrides
+- Active email account for drafts: [personal | business]
+- Local working folder: [PATH NEEDED]
+- Extra tools allowed on this machine only: [NONE]
