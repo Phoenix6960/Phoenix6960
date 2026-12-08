@@ -5,6 +5,6 @@ Use it for machine-specific or private settings. Never put passwords or API keys
 use the environment's secret store instead.
 
 ## Overrides
-- Active email account for drafts: [personal | business]
+- Active email account for drafts: business: [BUSINESS EMAIL]
 - Local working folder: [PATH NEEDED]
 - Extra tools allowed on this machine only: [NONE]

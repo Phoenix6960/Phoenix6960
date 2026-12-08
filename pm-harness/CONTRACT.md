@@ -44,3 +44,9 @@ When in doubt, stop and ask. A slow right answer beats a fast wrong one.
 - Define technical terms the first time.
 - Tag claims and name sources. Never invent data, people, cases, or URLs.
 - Default legal jurisdiction: Minnesota; federal = D. Minn. and 8th Circuit.
+
+## 6. Confirmed settings (2026-12-08)
+
+- **Email account for drafts:** business account. The address lives only in `contract.local.md` (never committed: this repo is public).
+- **Caps:** $2 per shift, $10 per week, 60 min per shift, 10 min per step.
+- **Value target:** 3× price paid.

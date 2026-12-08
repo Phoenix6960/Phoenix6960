@@ -11,8 +11,8 @@ Value ratio = (Hours saved × client's hourly cost) + (Measured gain) + (Risk av
                          Price paid by client
 ```
 
-- **Target:** ratio ≥ 3.0 (client gets $3 of value per $1 paid). [Uncertain: default, Kevin to confirm]
-- **Floor:** ratio < 1.5 → flag the job in the next receipt for review.
+- **Target:** ratio ≥ 3.0 (client gets $3 of value per $1 paid). Confirmed by Kevin 2026-12-08.
+- **Floor:** ratio < 1.5 → flag the job in the next receipt for review. [Uncertain: default, not yet confirmed]
 - Only count numbers the client confirmed or that are measured. Estimates are tagged `[Likely]`.
 
 ## Ledger
